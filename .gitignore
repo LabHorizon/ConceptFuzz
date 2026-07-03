@@ -1,0 +1,15 @@
+build/
+cmake-build-*/
+tmp/
+.cache/
+.DS_Store
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+

@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-gcc
+            os: ubuntu-latest
+            cxx: g++
+          - name: ubuntu-clang
+            os: ubuntu-latest
+            cxx: clang++
+          - name: macos-clang
+            os: macos-latest
+            cxx: clang++
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Debug
+        run: cmake --preset debug
+      - name: Build Debug
+        run: cmake --build --preset debug
+      - name: Test Debug
+        run: ctest --preset debug
+      - name: Configure Release
+        run: cmake --preset release
+      - name: Build Release
+        run: cmake --build --preset release
+      - name: Test Release
+        run: ctest --preset release
+      - name: Package smoke
+        run: ./tools/package_smoke.sh
+      - name: Capture demos
+        run: ./tools/capture_demos.sh
+      - name: Benchmark snapshot
+        run: ./tools/benchmark.sh
+      - name: Upload generated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: conceptfuzzpp-${{ matrix.name }}-artifacts
+          path: |
+            build/demo-transcript.md
+            build/benchmark/benchmark.md
+
+  windows-msvc:
+    name: windows-msvc
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build
+      - name: Build Debug
+        run: cmake --build build --config Debug
+      - name: Test Debug
+        run: ctest --test-dir build -C Debug --output-on-failure
+      - name: Build Release
+        run: cmake --build build --config Release
+      - name: Test Release
+        run: ctest --test-dir build -C Release --output-on-failure
