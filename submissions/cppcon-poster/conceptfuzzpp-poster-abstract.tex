@@ -162,7 +162,8 @@ output iterator cannot be read & \texttt{iterator::out} & 0/1 \\
 \textbf{Why this lands at CppCon}
 \begin{itemize}
 \item Familiar standard-library boundaries, not contrived tricks.
-\item Directly useful for ranges, iterators, allocators, callables, and containers.
+\item Confirmed on real code: hidden assumptions in \{fmt\} and
+  nlohmann/json (page 3).
 \item Produces fix guidance: weaken the implementation or strengthen the concept.
 \item Complements value fuzzing instead of replacing it.
 \end{itemize}
@@ -218,6 +219,23 @@ requiring \texttt{contiguous\_range} before using raw storage operations.
 \vspace{0.2em}
 \end{minipage}}
 \end{minipage}
+
+\vspace{0.6em}
+\textbf{The gap, quantified: the same eight properties on friendly models versus full suites}\par
+\vspace{0.3em}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[anchor=east, font=\scriptsize] at (3.2,1.06) {STL-friendly models};
+\draw[fill=softgreen, draw=green] (3.3,0.84) rectangle (7.3,1.28);
+\node[font=\scriptsize] at (5.3,1.06) {8/8 pass};
+\node[anchor=west, font=\scriptsize\color{muted}] at (7.45,1.06) {ordinary tests look done};
+\node[anchor=east, font=\scriptsize] at (3.2,0.22) {full archetype suites};
+\draw[fill=softgreen, draw=green] (3.3,0.0) rectangle (6.55,0.44);
+\draw[fill=softred, draw=red] (6.55,0.0) rectangle (7.3,0.44);
+\node[font=\scriptsize] at (4.92,0.22) {39/48 models pass};
+\node[anchor=west, font=\scriptsize, color=red] at (7.45,0.22) {9 hidden assumptions};
+\end{tikzpicture}
+
+\tightcaption{Friendly-baseline corpus: every STL-friendly model passes all eight properties; the full suites expose nine hidden assumptions in the same code (generated: \texttt{build/corpus-friendly-baselines.md}).}
 
 \newpage
 
@@ -373,6 +391,10 @@ move-only callable & move/store by value or require copyability \\
   release CTest both pass 34/34 tests, with assertions kept active in release.
 \item GitHub Actions CI configured for Ubuntu (GCC, Clang), macOS (Clang),
   and Windows (MSVC); MIT license.
+\item External probes against pinned \{fmt\}, nlohmann/json, cppitertools,
+  and Abseil with \texttt{std::ranges} as control: 31 probes, 3 confirmed
+  hidden assumptions, 5 diagnostic error walls (panel below;
+  \texttt{tools/run\_external\_probes.sh}).
 \end{itemize}
 
 \textbf{Before the poster presentation}\par
@@ -381,8 +403,7 @@ move-only callable & move/store by value or require copyability \\
 \item Publish the repository
   (\texttt{github.com/Satwik-Sinha/conceptfuzzpp}) with tag v0.1.0 and green
   public CI runs.
-\item Run at least one suite against generic code from an independent
-  open-source library and report the result.
+\item Extend the external probes to more entry points per library.
 \item Turn the top three hooks into a poster-board panel with QR links, with
   one fixed-code walkthrough per top example.
 \end{itemize}
@@ -448,6 +469,7 @@ Panel & Content \\
 \vspace{0.12em}
 \begin{itemize}
 \item \texttt{docs/poster-impact-hooks.md}
+\item \texttt{corpus/external/README.md} + \texttt{build/external-report.md}
 \item \texttt{build/demo-transcript.md}
 \item \texttt{build/benchmark/benchmark.md}
 \item \texttt{build/corpus-summary.txt}
@@ -465,25 +487,55 @@ ConceptFuzz++ grew out of investigating why concept-constrained code still
 breaks on conforming but inconvenient types.
 \end{minipage}
 
-\vspace{0.45em}
-\fcolorbox{line}{softblue}{%
-\begin{minipage}{0.965\linewidth}
-\vspace{0.3em}
-\textbf{Fit to the CppCon poster call}\par
-\vspace{0.12em}
-{\scriptsize
-\begin{tabularx}{\linewidth}{@{}p{1.65in} X p{1.45in}@{}}
-\toprule
-CppCon asks for & ConceptFuzz++ answer & Evidence \\
-\midrule
-Measurable technical work & implemented library, corpus, benchmark, downstream smoke checks & 300 cases, 1,661 model evals \\
-Strong C++ focus & concepts, ranges, iterators, allocators, callables, and generic-code contracts & C++20/23 header-only suites \\
-Conversation starter & ordinary tests pass, then valid edge models expose the bug & top three hook examples \\
-Honest completion status & working tool plus scoped next steps before presentation & completion status above \\
-\bottomrule
-\end{tabularx}
-}
+\vspace{0.55em}
+\textbf{External evidence: 31 probes into five pinned codebases}\par
 \vspace{0.25em}
-\end{minipage}}
+\begin{minipage}[t]{0.5\linewidth}
+\vspace{0pt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[anchor=east, font=\scriptsize] at (2.55,2.56) {\{fmt\} 11.1.4};
+\draw[fill=softgreen, draw=green] (2.61,2.38) rectangle (4.61,2.74);
+\draw[fill=softred, draw=red] (4.61,2.38) rectangle (5.01,2.74);
+\node[anchor=east, font=\scriptsize] at (2.55,1.92) {nlohmann/json 3.11.3};
+\draw[fill=softgreen, draw=green] (2.61,1.74) rectangle (3.41,2.10);
+\draw[fill=softred, draw=red] (3.41,1.74) rectangle (4.21,2.10);
+\draw[fill=softblue, draw=blue] (4.21,1.74) rectangle (5.41,2.10);
+\node[anchor=east, font=\scriptsize] at (2.55,1.28) {cppitertools 2.1};
+\draw[fill=softgreen, draw=green] (2.61,1.10) rectangle (4.61,1.46);
+\draw[fill=softamber, draw=amber] (4.61,1.10) rectangle (5.01,1.46);
+\node[anchor=east, font=\scriptsize] at (2.55,0.64) {Abseil 20240722};
+\draw[fill=softgreen, draw=green] (2.61,0.46) rectangle (3.01,0.82);
+\draw[fill=softamber, draw=amber] (3.01,0.46) rectangle (4.61,0.82);
+\draw[fill=softblue, draw=blue] (4.61,0.46) rectangle (5.01,0.82);
+\node[anchor=east, font=\scriptsize] at (2.55,0.0) {std::ranges (control)};
+\draw[fill=softgreen, draw=green] (2.61,-0.18) rectangle (4.21,0.18);
+\draw[fill=softblue, draw=blue] (4.21,-0.18) rectangle (5.01,0.18);
+\draw[fill=softgreen, draw=green] (0.0,-0.78) rectangle (0.28,-0.56);
+\node[anchor=west, font=\tiny] at (0.32,-0.67) {pass};
+\draw[fill=softred, draw=red] (1.05,-0.78) rectangle (1.33,-0.56);
+\node[anchor=west, font=\tiny] at (1.37,-0.67) {hidden assumption};
+\draw[fill=softamber, draw=amber] (3.85,-0.78) rectangle (4.13,-0.56);
+\node[anchor=west, font=\tiny] at (4.17,-0.67) {error wall};
+\draw[fill=softblue, draw=blue] (5.55,-0.78) rectangle (5.83,-0.56);
+\node[anchor=west, font=\tiny] at (5.87,-0.67) {clean rejection};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+{\scriptsize
+Each bar segment is one (public function, archetype) probe; every finding was
+re-reproduced and checked against the library's documentation. Confirmed
+hidden assumptions: \texttt{fmt::format("\{\}", range)} rejects the
+proxy-reference range that \texttt{fmt::join} formats;
+\texttt{json::parse} documents "iterators" and \texttt{begin()/end()} but
+requires legacy Cpp17 iterators, failing deep inside \texttt{input\_adapter}
+on conforming C++20 models. \emph{Error wall} means a documented requirement
+that still surfaces as a deep instantiation error rather than a named
+constraint. The constrained \texttt{std::ranges} control shows zero hidden
+assumptions and zero error walls. Reproducible:
+\texttt{tools/run\_external\_probes.sh} (pinned tags; expected compile
+failures re-verified on every run).}
+\end{minipage}
 
 \end{document}

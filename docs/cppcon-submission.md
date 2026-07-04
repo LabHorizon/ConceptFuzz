@@ -34,6 +34,11 @@ local corpus-backed poster snapshot and honest about future production work.
 
 ## Evidence To Quote
 
+- 31 external probes into pinned {fmt} 11.1.4, nlohmann/json 3.11.3,
+  cppitertools 2.1, and Abseil 20240722.0, with `std::ranges` as control:
+  3 confirmed hidden assumptions, 5 documented-but-diagnostic-wall failures,
+  6 clean rejections, 17 passes (`corpus/external/README.md`,
+  `tools/run_external_probes.sh`)
 - 300 real-world-style corpus cases
 - 1,661 model evaluations
 - 622 expected failures

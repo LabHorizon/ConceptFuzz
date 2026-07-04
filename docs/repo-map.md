@@ -15,6 +15,7 @@ conceptfuzzpp/
   tests/                     smoke and implementation tests
   docs/                      design, poster, and roadmap notes
   corpus/                    corpus evidence and downstream smoke tests
+  corpus/external/           probes against pinned real-world libraries
   cmake/                     package config template
   tools/                     local developer scripts
 ```

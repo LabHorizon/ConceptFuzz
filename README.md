@@ -113,6 +113,7 @@ ctest --test-dir build --output-on-failure
 - A deterministic self-verification corpus: 300 named scenario cases built from roughly 100 distinct property/suite checks, producing 1,661 model evaluations with 622 intentional failures. Every corpus case is authored to fail on its target model — the numbers verify the archetypes and reports, not real-world discovery rates. (A *case* is one named property checked across one suite; a *model evaluation* is one archetype model run under one case.)
 - 34/34 ctest tests pass in Debug and Release; release runs real assertions via `-UNDEBUG`.
 - 9 poster-hook cases (29/39 model evaluations pass, 10 intentional failures), 8 friendly-baseline examples that pass STL-style checks before adversarial ones, 5 installed-package downstream examples.
+- External evidence: 31 probes into pinned releases of {fmt}, nlohmann/json, cppitertools, and Abseil (with `std::ranges` as control) found 3 hidden assumptions and 5 diagnostic error walls, each verified against the library's documentation — see [corpus/external/README.md](corpus/external/README.md), reproducible via `tools/run_external_probes.sh`.
 - CI: GitHub Actions on Ubuntu (GCC, Clang), macOS (Clang), and Windows (MSVC).
 
 ## License
