@@ -56,8 +56,8 @@ when an individual is officially representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-singh.vais@northeastern.edu. All complaints will be reviewed and investigated
+reported to the community leaders responsible for enforcement through the
+repository's public project channels. All complaints will be reviewed and investigated
 promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

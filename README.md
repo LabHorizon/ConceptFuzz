@@ -117,4 +117,4 @@ ctest --test-dir build --output-on-failure
 
 ## License
 
-MIT. Author: Satwik Sinha \<singh.vais@northeastern.edu\> (independent).
+MIT. Author: Satwik Sinha (independent).
