@@ -4,7 +4,6 @@ ConceptFuzz++ is a header-only C++20/23 library that fuzzes the *type space* of 
 
 Concepts check that expressions compile, not that your code respects their semantics — and friendly tests with `std::vector<int>` never exercise the types that do conform but are inconvenient.
 
-<!-- Badge goes live once the repository is published at this URL. -->
 ![CI](https://github.com/Satwik-Sinha/conceptfuzzpp/actions/workflows/ci.yml/badge.svg)
 
 ## Example

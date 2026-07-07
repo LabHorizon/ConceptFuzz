@@ -47,7 +47,5 @@ Property-helper notes live in `docs/properties.md`. The user guide lives in
 `docs/glossary.md` and `docs/troubleshooting.md`. Contribution notes live in
 `docs/contributing.md`. Maintainer notes live in `docs/maintainer-notes.md`.
 The current project status lives in `docs/status.md`. The FAQ lives in
-`docs/faq.md`. CppCon submission framing lives in `docs/cppcon-submission.md`.
-The poster plan lives in `docs/poster-plan.md`. The poster demo script lives
-in `docs/poster-demo-script.md`. Poster hook prioritization lives in
+`docs/faq.md`. Demonstration hook prioritization lives in
 `docs/poster-impact-hooks.md`.

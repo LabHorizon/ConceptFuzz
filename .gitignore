@@ -13,3 +13,5 @@ compile_commands.json
 *.dll
 *.exe
 
+submissions/
+output/
