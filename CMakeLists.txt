@@ -60,6 +60,14 @@ endif()
 if(CONCEPTFUZZPP_BUILD_TESTS)
     enable_testing()
 
+    # Keep MSVC's debug CRT from turning a failed assert into an interactive
+    # dialog box, which would hang headless CI runners.
+    if(MSVC)
+        set(conceptfuzzpp_test_support tests/support/msvc_crt_report.cpp)
+    else()
+        set(conceptfuzzpp_test_support "")
+    endif()
+
     set(conceptfuzzpp_tests
         smoke
         meta
@@ -95,19 +103,27 @@ if(CONCEPTFUZZPP_BUILD_TESTS)
         iterator_failures
     )
     foreach(test IN LISTS conceptfuzzpp_tests)
-        add_executable(conceptfuzzpp_${test} tests/${test}.cpp)
+        add_executable(conceptfuzzpp_${test} tests/${test}.cpp ${conceptfuzzpp_test_support})
         target_link_libraries(conceptfuzzpp_${test} PRIVATE conceptfuzzpp::conceptfuzzpp)
         target_compile_options(conceptfuzzpp_${test} PRIVATE ${conceptfuzzpp_keep_asserts})
         add_test(NAME conceptfuzzpp_${test} COMMAND conceptfuzzpp_${test})
     endforeach()
 
     if(CONCEPTFUZZPP_BUILD_CORPUS)
-        add_executable(conceptfuzzpp_corpus_real_world corpus/real_world_examples.cpp)
+        add_executable(
+            conceptfuzzpp_corpus_real_world
+            corpus/real_world_examples.cpp
+            ${conceptfuzzpp_test_support}
+        )
         target_link_libraries(conceptfuzzpp_corpus_real_world PRIVATE conceptfuzzpp::conceptfuzzpp)
         target_compile_options(conceptfuzzpp_corpus_real_world PRIVATE ${conceptfuzzpp_keep_asserts})
         add_test(NAME conceptfuzzpp_corpus_real_world COMMAND conceptfuzzpp_corpus_real_world)
 
-        add_executable(conceptfuzzpp_corpus_friendly_baselines corpus/friendly_baselines.cpp)
+        add_executable(
+            conceptfuzzpp_corpus_friendly_baselines
+            corpus/friendly_baselines.cpp
+            ${conceptfuzzpp_test_support}
+        )
         target_link_libraries(conceptfuzzpp_corpus_friendly_baselines PRIVATE conceptfuzzpp::conceptfuzzpp)
         target_compile_options(conceptfuzzpp_corpus_friendly_baselines PRIVATE ${conceptfuzzpp_keep_asserts})
         add_test(NAME conceptfuzzpp_corpus_friendly_baselines COMMAND conceptfuzzpp_corpus_friendly_baselines)
