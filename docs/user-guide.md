@@ -271,5 +271,3 @@ The library now has:
 - package smoke, transcript, benchmark, and CI tooling
 
 All of this is exercised by the test suite in both Debug and Release builds.
-Production use would still benefit from stronger versioning policy, broader
-compiler matrix history, and more downstream integration examples.
